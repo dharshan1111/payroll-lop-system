@@ -15,6 +15,7 @@ function Holiday() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [yearFilter, setYearFilter] = useState("");
+
     const toast = useToast();
     const confirm = useConfirm();
 
@@ -23,7 +24,9 @@ function Holiday() {
         try {
             const response = await api.get("/holiday/get");
             setHolidays(
-                [...response.data].sort((a, b) => (a.date > b.date ? 1 : -1))
+                [...response.data].sort((a, b) =>
+                    a.date > b.date ? 1 : -1
+                )
             );
         } catch (error) {
             console.log(error);
@@ -33,12 +36,14 @@ function Holiday() {
     };
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         loadHolidays();
     }, []);
 
     const handleChange = (e) => {
-        setHoliday({ ...holiday, [e.target.name]: e.target.value });
+        setHoliday({
+            ...holiday,
+            [e.target.name]: e.target.value,
+        });
     };
 
     const addHoliday = async () => {
@@ -46,7 +51,9 @@ function Holiday() {
             toast.warning("Add a reason and a date");
             return;
         }
+
         setSaving(true);
+
         try {
             const response = await api.post("/holiday/add", holiday);
             toast.success(response.data);
@@ -66,6 +73,7 @@ function Holiday() {
             message: `"${reason}" will be removed from the holiday calendar.`,
             confirmLabel: "Delete",
         });
+
         if (!ok) return;
 
         try {
@@ -83,12 +91,21 @@ function Holiday() {
     );
 
     const yearOptions = useMemo(() => {
-        const years = [...new Set(holidays.map((h) => h.date?.slice(0, 4)).filter(Boolean))];
+        const years = [
+            ...new Set(
+                holidays
+                    .map((h) => h.date?.slice(0, 4))
+                    .filter(Boolean)
+            ),
+        ];
         return years.sort();
     }, [holidays]);
 
     const filteredHolidays = useMemo(
-        () => (yearFilter ? holidays.filter((h) => h.date?.startsWith(yearFilter)) : holidays),
+        () =>
+            yearFilter
+                ? holidays.filter((h) => h.date?.startsWith(yearFilter))
+                : holidays,
         [holidays, yearFilter]
     );
 
@@ -98,14 +115,24 @@ function Holiday() {
             subtitle={`${upcoming.length} upcoming · ${holidays.length} total on the calendar`}
         >
             <div className="row g-4">
-                <div className={isAdmin ? "col-lg-4" : "col-lg-5"}>
-                    {isAdmin && (
-                        <div className="surface surface-pad mb-4">
-                            <div className="section-title">Add a holiday</div>
-                            <div className="section-sub">Holidays reduce working days for payroll.</div>
+
+                {/* Admin Only Form */}
+                {isAdmin && (
+                    <div className="col-lg-4">
+                        <div className="surface surface-pad">
+                            <div className="section-title">
+                                Add a holiday
+                            </div>
+
+                            <div className="section-sub">
+                                Holidays reduce working days for payroll.
+                            </div>
 
                             <div className="mb-3">
-                                <label className="form-label">Reason</label>
+                                <label className="form-label">
+                                    Reason
+                                </label>
+
                                 <input
                                     type="text"
                                     className="form-control"
@@ -117,7 +144,10 @@ function Holiday() {
                             </div>
 
                             <div className="mb-3">
-                                <label className="form-label">Date</label>
+                                <label className="form-label">
+                                    Date
+                                </label>
+
                                 <input
                                     type="date"
                                     className="form-control"
@@ -127,8 +157,14 @@ function Holiday() {
                                 />
                             </div>
 
-                            <button className="btn btn-primary w-100" onClick={addHoliday} disabled={saving}>
-                                {saving ? "Saving…" : (
+                            <button
+                                className="btn btn-primary w-100"
+                                onClick={addHoliday}
+                                disabled={saving}
+                            >
+                                {saving ? (
+                                    "Saving..."
+                                ) : (
                                     <>
                                         <i className="bi bi-plus-lg me-2"></i>
                                         Add Holiday
@@ -136,27 +172,44 @@ function Holiday() {
                                 )}
                             </button>
                         </div>
-                    )}
-                </div>
+                    </div>
+                )}
 
-                <div className={isAdmin ? "col-lg-8" : "col-lg-7"}>
+                {/* Holiday Table */}
+                <div className={isAdmin ? "col-lg-8" : "col-lg-12"}>
                     <div className="table-wrap">
+
                         <div
-                            className="p-3 px-4 d-flex align-items-center justify-content-between flex-wrap gap-2"
-                            style={{ borderBottom: "1px solid var(--slate-100)" }}
+                            className="p-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2"
+                            style={{
+                                borderBottom:
+                                    "1px solid var(--slate-100)",
+                            }}
                         >
-                            <div className="section-title mb-0">Holiday calendar</div>
+                            <div className="section-title mb-0">
+                                Holiday Calendar
+                            </div>
+
                             <div className="d-flex align-items-center gap-2">
-                                <label className="form-label mb-0 text-muted" style={{ fontSize: 12.5 }}>
+                                <label
+                                    className="form-label mb-0 text-muted"
+                                    style={{ fontSize: 12 }}
+                                >
                                     Filter by year
                                 </label>
+
                                 <select
                                     className="form-select form-select-sm"
-                                    style={{ width: 130 }}
+                                    style={{ width: 140 }}
                                     value={yearFilter}
-                                    onChange={(e) => setYearFilter(e.target.value)}
+                                    onChange={(e) =>
+                                        setYearFilter(e.target.value)
+                                    }
                                 >
-                                    <option value="">All years</option>
+                                    <option value="">
+                                        All years
+                                    </option>
+
                                     {yearOptions.map((y) => (
                                         <option key={y} value={y}>
                                             {y}
@@ -168,21 +221,15 @@ function Holiday() {
 
                         {loading ? (
                             <div className="loading-block">
-                                <span className="spinner-dot"></span> Loading holidays…
-                            </div>
-                        ) : holidays.length === 0 ? (
-                            <div className="empty-state">
-                                <i className="bi bi-calendar2-heart"></i>
-                                <div className="empty-title">No holidays added</div>
-                                <div className="empty-sub">
-                                    {isAdmin ? "Add your first holiday using the form." : "No holidays have been added yet."}
-                                </div>
+                                Loading Holidays...
                             </div>
                         ) : filteredHolidays.length === 0 ? (
                             <div className="empty-state">
                                 <i className="bi bi-calendar2-heart"></i>
-                                <div className="empty-title">No holidays in {yearFilter}</div>
-                                <div className="empty-sub">Try a different year, or clear the filter.</div>
+
+                                <div className="empty-title">
+                                    No Holidays Found
+                                </div>
                             </div>
                         ) : (
                             <div className="table-responsive">
@@ -191,21 +238,44 @@ function Holiday() {
                                         <tr>
                                             <th>Reason</th>
                                             <th>Date</th>
-                                            {isAdmin && <th style={{ textAlign: "right" }}>Action</th>}
+
+                                            {isAdmin && (
+                                                <th
+                                                    style={{
+                                                        textAlign:
+                                                            "right",
+                                                    }}
+                                                >
+                                                    Action
+                                                </th>
+                                            )}
                                         </tr>
                                     </thead>
+
                                     <tbody>
                                         {filteredHolidays.map((item) => (
                                             <tr key={item.id}>
-                                                <td className="fw-semibold text-dark">{item.reason}</td>
+                                                <td className="fw-semibold text-dark">
+                                                    {item.reason}
+                                                </td>
+
                                                 <td>{item.date}</td>
+
                                                 {isAdmin && (
                                                     <td>
                                                         <div className="d-flex justify-content-end">
                                                             <button
                                                                 className="icon-btn"
-                                                                style={{ color: "var(--danger)" }}
-                                                                onClick={() => deleteHoliday(item.id, item.reason)}
+                                                                style={{
+                                                                    color:
+                                                                        "var(--danger)",
+                                                                }}
+                                                                onClick={() =>
+                                                                    deleteHoliday(
+                                                                        item.id,
+                                                                        item.reason
+                                                                    )
+                                                                }
                                                             >
                                                                 <i className="bi bi-trash"></i>
                                                             </button>
@@ -218,8 +288,10 @@ function Holiday() {
                                 </table>
                             </div>
                         )}
+
                     </div>
                 </div>
+
             </div>
         </AppLayout>
     );

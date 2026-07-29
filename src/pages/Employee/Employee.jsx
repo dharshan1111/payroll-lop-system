@@ -100,8 +100,13 @@ function Employee() {
             toast.success("Employee deleted");
             loadEmployees();
         } catch (error) {
-            console.log(error);
-            toast.error("Unable to delete employee");
+             console.log("Full Error:", error);
+        console.log("Response:", error.response);
+        console.log("Status:", error.response?.status);
+        console.log("Data:", error.response?.data);
+        console.log("Headers:", error.response?.headers);
+
+        toast.error("Unable to delete employee");
         }
     };
 

@@ -10,6 +10,7 @@ import {
     BarElement,
     Tooltip,
 } from "chart.js";
+import '../../App.css'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
@@ -32,7 +33,6 @@ function Dashboard() {
     };
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         loadDashboard();
     }, []);
 
@@ -41,6 +41,7 @@ function Dashboard() {
         attendanceCount: 0,
         leaveCount: 0,
         holidayCount: 0,
+        pendingLeaveCount: 0,
     };
 
     const cards = [
@@ -54,7 +55,7 @@ function Dashboard() {
         },
         {
             key: "attendanceCount",
-            label: "Attendance Records",
+            label: "Present Today",
             icon: "bi-calendar2-check-fill",
             tone: "blue",
             show: true,
@@ -62,7 +63,7 @@ function Dashboard() {
         },
         {
             key: "leaveCount",
-            label: "Leave Requests",
+            label: "Pending Leave",
             icon: "bi-file-earmark-text-fill",
             tone: "amber",
             show: true,
@@ -97,21 +98,40 @@ function Dashboard() {
     const chartOptions = {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+            legend: {
+                display: false,
+            },
+        },
         scales: {
-            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#eef2f6" } },
-            x: { grid: { display: false } },
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    precision: 0,
+                },
+                grid: {
+                    color: "#eef2f6",
+                },
+            },
+            x: {
+                grid: {
+                    display: false,
+                },
+            },
         },
     };
 
     return (
         <AppLayout
             title="Dashboard"
-            subtitle={`Signed in as ${role === "Admin" ? "Administrator" : "Employee"}`}
+            subtitle={`Signed in as ${
+                role === "Admin" ? "Administrator" : "Employee"
+            }`}
         >
             {loading ? (
                 <div className="loading-block">
-                    <span className="spinner-dot"></span> Loading dashboard…
+                    <span className="spinner-dot"></span>
+                    Loading dashboard...
                 </div>
             ) : (
                 <>
@@ -122,9 +142,22 @@ function Dashboard() {
                                 to={c.to}
                                 className="kpi-card text-decoration-none"
                             >
-                                <div className={`kpi-icon ${c.tone}`}>
-                                    <i className={`bi ${c.icon}`}></i>
+                                <div className="position-relative">
+
+                                    <div className={`kpi-icon ${c.tone}`}>
+                                        <i className={`bi ${c.icon}`}></i>
+                                    </div>
+
+                                    {role === "Admin" &&
+                                        c.key === "leaveCount" &&
+                                        d.pendingLeaveCount > 0 && (
+                                            <span className="notification-badge">
+                                                {d.pendingLeaveCount}
+                                            </span>
+                                        )}
+
                                 </div>
+
                                 <div>
                                     <div className="kpi-label">{c.label}</div>
                                     <div className="kpi-value">{d[c.key]}</div>
@@ -134,45 +167,84 @@ function Dashboard() {
                     </div>
 
                     <div className="row g-4">
+
                         <div className="col-lg-8">
                             <div className="surface surface-pad">
-                                <div className="section-title">System overview</div>
+                                <div className="section-title">
+                                    System overview
+                                </div>
+
                                 <div className="section-sub">
                                     A quick snapshot of records across the system.
                                 </div>
-                                <div style={{ height: 260 }}>
-                                    <Bar data={chartData} options={chartOptions} />
+
+                                <div style={{ height: "260px" }}>
+                                    <Bar
+                                        data={chartData}
+                                        options={chartOptions}
+                                    />
                                 </div>
                             </div>
                         </div>
 
                         <div className="col-lg-4">
                             <div className="surface surface-pad h-100">
-                                <div className="section-title">Quick actions</div>
-                                <div className="section-sub">Jump to the tools you use most.</div>
+
+                                <div className="section-title">
+                                    Quick actions
+                                </div>
+
+                                <div className="section-sub">
+                                    Jump to the tools you use most.
+                                </div>
 
                                 <div className="d-grid gap-2">
-                                    <Link to="/attendance" className="btn btn-outline-primary text-start">
+
+                                    <Link
+                                        to="/attendance"
+                                        className="btn btn-outline-primary text-start"
+                                    >
                                         <i className="bi bi-calendar2-check-fill me-2"></i>
                                         Mark today's attendance
                                     </Link>
-                                    <Link to="/leave" className="btn btn-outline-primary text-start">
+
+                                    <Link
+                                        to="/leave"
+                                        className="btn btn-outline-primary text-start"
+                                    >
                                         <i className="bi bi-file-earmark-text-fill me-2"></i>
-                                        {role === "Admin" ? "Review leave requests" : "Apply for leave"}
+
+                                        {role === "Admin"
+                                            ? "Review leave requests"
+                                            : "Apply for leave"}
                                     </Link>
-                                    <Link to="/salary" className="btn btn-outline-primary text-start">
+
+                                    <Link
+                                        to="/salary"
+                                        className="btn btn-outline-primary text-start"
+                                    >
                                         <i className="bi bi-cash-coin me-2"></i>
-                                        {role === "Admin" ? "Run payroll" : "View my salary"}
+
+                                        {role === "Admin"
+                                            ? "Run payroll"
+                                            : "View my salary"}
                                     </Link>
+
                                     {role === "Admin" && (
-                                        <Link to="/employee" className="btn btn-outline-primary text-start">
+                                        <Link
+                                            to="/employee"
+                                            className="btn btn-outline-primary text-start"
+                                        >
                                             <i className="bi bi-person-plus-fill me-2"></i>
                                             Add an employee
                                         </Link>
                                     )}
+
                                 </div>
+
                             </div>
                         </div>
+
                     </div>
                 </>
             )}

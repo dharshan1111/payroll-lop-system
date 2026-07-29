@@ -1,7 +1,23 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import api from "../../api/axios";
 import AppLayout from "../../components/AppLayout";
 import { useToast } from "../../context/ToastContext";
+
+const MONTHS = [
+    { value: "", label: "All months" },
+    { value: "01", label: "January" },
+    { value: "02", label: "February" },
+    { value: "03", label: "March" },
+    { value: "04", label: "April" },
+    { value: "05", label: "May" },
+    { value: "06", label: "June" },
+    { value: "07", label: "July" },
+    { value: "08", label: "August" },
+    { value: "09", label: "September" },
+    { value: "10", label: "October" },
+    { value: "11", label: "November" },
+    { value: "12", label: "December" },
+];
 
 function statusPill(status) {
     const s = (status || "").toLowerCase();
@@ -22,6 +38,7 @@ function Leave() {
     const [loading, setLoading] = useState(true);
     const [applying, setApplying] = useState(false);
     const [actingId, setActingId] = useState(null);
+    const [monthFilter, setMonthFilter] = useState("");
 
     const loadMyLeaves = async () => {
         setLoading(true);
@@ -108,6 +125,14 @@ function Leave() {
         }
     };
 
+    const filteredLeaves = useMemo(
+        () =>
+            monthFilter
+                ? leaves.filter((item) => item.leaveDate?.slice(5, 7) === monthFilter)
+                : leaves,
+        [leaves, monthFilter]
+    );
+
     return (
         <AppLayout
             title="Leave"
@@ -156,9 +181,29 @@ function Leave() {
             )}
 
             <div className="table-wrap">
-                <div className="p-3 px-4" style={{ borderBottom: "1px solid var(--slate-100)" }}>
+                <div
+                    className="p-3 px-4 d-flex align-items-center justify-content-between flex-wrap gap-2"
+                    style={{ borderBottom: "1px solid var(--slate-100)" }}
+                >
                     <div className="section-title mb-0">
                         {role === "Admin" ? "All leave requests" : "My leave history"}
+                    </div>
+                    <div className="d-flex align-items-center gap-2">
+                        <label className="form-label mb-0 text-muted" style={{ fontSize: 12.5 }}>
+                            Filter by month
+                        </label>
+                        <select
+                            className="form-select form-select-sm"
+                            style={{ width: 150 }}
+                            value={monthFilter}
+                            onChange={(e) => setMonthFilter(e.target.value)}
+                        >
+                            {MONTHS.map((m) => (
+                                <option key={m.value} value={m.value}>
+                                    {m.label}
+                                </option>
+                            ))}
+                        </select>
                     </div>
                 </div>
 
@@ -174,6 +219,12 @@ function Leave() {
                             {role === "Admin" ? "No requests have been submitted yet." : "Apply for leave using the form above."}
                         </div>
                     </div>
+                ) : filteredLeaves.length === 0 ? (
+                    <div className="empty-state">
+                        <i className="bi bi-file-earmark-text"></i>
+                        <div className="empty-title">No leave records in {MONTHS.find((m) => m.value === monthFilter)?.label}</div>
+                        <div className="empty-sub">Try a different month, or clear the filter.</div>
+                    </div>
                 ) : (
                     <div className="table-responsive">
                         <table className="data-table">
@@ -187,7 +238,7 @@ function Leave() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {leaves.map((item) => (
+                                {filteredLeaves.map((item) => (
                                     <tr key={item.id}>
                                         {role === "Admin" && <td>{item.employee?.name}</td>}
                                         <td>{item.leaveDate}</td>
