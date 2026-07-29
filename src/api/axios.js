@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "http://localhost:8081" //https://payroll-backend-esmi.onrender.com
+    baseURL: " https://payroll-backend-esmi.onrender.com"   //"http://localhost:8081"
 });
 
 api.interceptors.request.use((config) => {
